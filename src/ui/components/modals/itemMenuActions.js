@@ -69,7 +69,12 @@ export const itemMenuActions = (item, {
   if (((artworkType && isJellyfin) || (isSilo && SILO_ADMIN_TYPES.indexOf(type) >= 0)) && isAdmin) {
     out.push({ id: 'changeArtwork', icon: 'artwork', label: $L('Change Artwork') })
   }
-  if (type === 'Episode' && item.SeasonId) out.push({ id: 'goToSeason', icon: 'videoLibraryOutlined', label: $L('Go to Season') })
-  if (type === 'Episode' && hasSeries) out.push({ id: 'goToSeries', icon: 'series', label: $L('Go to Series') })
+  const goTo = []
+  if (type === 'Episode' && hasSeries) goTo.push({ id: 'goToSeries', icon: 'series', label: $L('Go to Series') })
+  if (type === 'Episode' && item.SeasonId) goTo.push({ id: 'goToSeason', icon: 'videoLibraryOutlined', label: $L('Go to Season') })
+  // From Continue Watching and Next Up the show is where another episode gets picked, so its way
+  // there sits right under the first entry rather than at the bottom of a long menu.
+  if (isContinueWatchingOrNextUp && out.length) out.splice(1, 0, ...goTo)
+  else out.push(...goTo.reverse())
   return out
 }
