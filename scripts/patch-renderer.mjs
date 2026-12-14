@@ -1691,4 +1691,22 @@ patch(
         if (this.fontHandlers['sdf']?.canRenderFont(trProps) === true) {`
 )
 
+// The focus manager looks a key up as keyMap[e.key] || keyMap[e.keyCode], and the map's keys are
+// strings, so typing 8 (e.key "8") found Backspace's code 8 and went Back, closing the on-screen
+// keyboard. LG remotes with a number pad hit it too. A digit's e.key now never stands for a code;
+// the digit falls through to its own keyCode, 48 to 57, which nothing maps.
+const focusManager = 'node_modules/@solidtv/solid/dist/src/core/focusManager.js'
+patch(
+  focusManager,
+  '/* moonfin: a digit is not a key code (down) */',
+  `return propagateKeyPress(keydown, keyMapEntries[keydown.key] || keyMapEntries[keydown.keyCode]);`,
+  `return propagateKeyPress(keydown, /* moonfin: a digit is not a key code (down) */ (!/^\\d$/.test(keydown.key) && keyMapEntries[keydown.key]) || keyMapEntries[keydown.keyCode]);`
+)
+patch(
+  focusManager,
+  '/* moonfin: a digit is not a key code (up) */',
+  `return propagateKeyPress(keyup, keyMapEntries[keyup.key] || keyMapEntries[keyup.keyCode], true);`,
+  `return propagateKeyPress(keyup, /* moonfin: a digit is not a key code (up) */ (!/^\\d$/.test(keyup.key) && keyMapEntries[keyup.key]) || keyMapEntries[keyup.keyCode], true);`
+)
+
 if (failed) process.exit(1)
