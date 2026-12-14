@@ -113,6 +113,8 @@ export const layoutSections = (d, geo, top) => {
   const server = d.server
   const isPerson = t === 'Person'
   const isSeries = t === 'Series'
+  // An episode picks between its show's seasons the way the show's own page does.
+  const browsesSeasons = isSeries || t === 'Episode'
   const vp = geo.viewport
   const chapters = d.showsSection('chapters') ? it.Chapters || [] : []
   const { parts, others } = splitAdditionalParts(d.extras)
@@ -199,11 +201,11 @@ export const layoutSections = (d, geo, top) => {
       // A show only Seerr knows has its seasons in the episodes' place, each opening its request.
       add(rail(id, $L('Seasons'), posters(d.seerrSeasons), TV_RAIL_GAP))
     } else if (id === SECTION_EPISODES) {
-      if (isSeries && d.seasonTabs.length > 1) {
+      if (browsesSeasons && d.seasonTabs.length > 1) {
         out.seasonBar = { y, tabs: d.seasonTabs, active: String(d.activeSeason) }
         y += 63 + ROW_TITLE_GAP
       }
-      add(rail(id, isSeries ? '' : $L('Episodes'), landscapes(d.seasonEpisodes), TV_RAIL_GAP, { menu: true, playsArtwork: true }))
+      add(rail(id, isSeries || out.seasonBar ? '' : $L('Episodes'), landscapes(d.seasonEpisodes), TV_RAIL_GAP, { menu: true, playsArtwork: true }))
     } else if (id === SECTION_DISCOVERY) {
       add(rail(`${id}-similar`, $L('Similar'), posters(discovery.related), RAIL_GAP, { menu: true }))
       add(rail(`${id}-recommendations`, $L('Recommendations'), posters(discovery.recommendations), RAIL_GAP))
@@ -223,7 +225,7 @@ export const layoutSections = (d, geo, top) => {
   out.bottom = y
   out.hasFooter = sections.indexOf(SECTION_DETAILS) >= 0
   out.chain = buildNouveauChain({
-    hasOverview: d.hasOverview, hasSeasonSelector: isSeries && d.seasonTabs.length > 1,
+    hasOverview: d.hasOverview, hasSeasonSelector: Boolean(out.seasonBar),
     rails: out.rails.map((r) => r.id), footerRows: out.hasFooter ? 1 : 0,
   })
   return out

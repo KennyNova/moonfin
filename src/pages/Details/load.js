@@ -229,7 +229,7 @@ export const loadLists = async (data, { set, get, alive, collection, wantsCollec
 
   if (t === 'Episode') {
     const seasonId = data.SeasonId || data.ParentId
-    const wantsWholeSeries = Boolean(data.SeriesId) && ['v3', 'v5', 'v6', 'v7'].indexOf(detailSettingsStyle(s)) >= 0 &&
+    const wantsWholeSeries = Boolean(data.SeriesId) && ['v3', 'v4', 'v5', 'v6', 'v7'].indexOf(detailSettingsStyle(s)) >= 0 &&
       sectionVisibility(s.hiddenDetailSectionsTv)('moreEpisodes')
     resolveParentCast({ apiClient: api, seasonId, seriesId: data.SeriesId }).then((parentActors) => {
       if (alive() && parentActors && parentActors.length) set({ cast: mergeEpisodePeople({ episodePeople: data.People || [], parentActors }) })

@@ -330,13 +330,15 @@ export default function Nouveau(props) {
     setWash(th.scrimA(factor * (isPerson ? 0.4 : 0.8)))
     setScrim(scrimSrc(SCRIM(`${th.scrimRgb}|${th.pageRgb}`), 0.3 + 0.7 * factor))
 
-    // A series shows its episodes a season at a time.
-    const groups = groupEpisodesBySeason(isSeries ? L.seriesEpisodes : L.episodes)
+    // A series shows its episodes a season at a time, and so does an episode, from its show's list.
+    const isEpisode = ty === 'Episode'
+    const groups = groupEpisodesBySeason(isSeries || (isEpisode && L.seriesEpisodes.length) ? L.seriesEpisodes : L.episodes)
     const numbers = []
     groups.forEach((_, n) => numbers.push(n))
     // The Next Up switch is Classic's and Modern's, so this reads the list it leaves alone.
     const nextUp = (L.nextUp || [])[0]
-    const activeSeason = effectiveSeason(numbers, m.picked, nextUp && nextUp.ParentIndexNumber)
+    // An episode's page opens on that episode's own season.
+    const activeSeason = effectiveSeason(numbers, m.picked, isEpisode ? it.ParentIndexNumber : nextUp && nextUp.ParentIndexNumber)
     p.pickSeason(activeSeason)
     const seasonTabs = seasonOptions(groups, L.seasons).map((o) => ({ id: o.id, label: o.label }))
 

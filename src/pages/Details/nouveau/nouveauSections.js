@@ -17,7 +17,9 @@ export const SECTION_BOOKS = 'books';
 // Only the two types that can carry a recommendation list of their own.
 const supportsDiscovery = (type) => type === 'Movie' || type === 'Series';
 
-const shouldIncludeEpisodes = (type) => type === 'Series' || type === 'Season';
+// An episode lists its show's episodes too, so a viewer who came in from Continue Watching can move
+// to another season or episode without going up to the show first.
+const shouldIncludeEpisodes = (type) => type === 'Series' || type === 'Season' || type === 'Episode';
 
 const shouldIncludeCollection = (type) => type === 'BoxSet';
 
